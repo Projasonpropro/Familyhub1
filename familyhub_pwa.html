@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FF6B6B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>FamilyHub - 家庭管理中心</title>
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --primary-light: #FFE0E0;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --bg: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text: #2D3436;
+            --text-light: #636E72;
+            --border: #E8E8E8;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+            --radius: 16px;
+            --radius-sm: 12px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-top: env(safe-area-inset-top, 0px);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+            background: var(--bg); color: var(--text); overflow-x: hidden;
+            padding-bottom: calc(80px + var(--safe-bottom));
+            transition: background 0.3s, color 0.3s;
+        }
+        body.dark {
+            --bg: #1A1A2E; --card-bg: #16213E; --text: #EAEAEA; --text-light: #A0A0A0;
+            --border: #2A2A4A; --shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .app-header {
+            position: sticky; top: 0; z-index: 100;
+            background: linear-gradient(135deg, var(--primary) 0%, #FF8E8E 100%);
+            color: white; padding: calc(16px + var(--safe-top)) 20px 16px;
+            border-radius: 0 0 24px 24px; box-shadow: 0 4px 20px rgba(255,107,107,0.3);
+        }
+        .app-header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+        .app-header p { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+        .page { display: none; padding: 16px; min-height: calc(100vh - 180px); }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .card {
+            background: var(--card-bg); border-radius: var(--radius); padding: 16px;
+            margin-bottom: 12px; box-shadow: var(--shadow); transition: all 0.2s;
+            border: 1px solid var(--border);
+        }
+        .card:active { transform: scale(0.98); }
+        .card-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .card-title .icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 12px 20px;
+            border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; cursor: pointer;
+            transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+            box-shadow: 0 2px 10px rgba(255,107,107,0.3);
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-secondary { background: var(--secondary); box-shadow: 0 2px 10px rgba(78,205,196,0.3); }
+        .btn-ghost { background: transparent; color: var(--primary); box-shadow: none; border: 1px solid var(--primary); }
+        .btn-danger { background: #E74C3C; box-shadow: 0 2px 10px rgba(231,76,60,0.3); }
+        .input {
+            width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+            font-size: 15px; background: var(--card-bg); color: var(--text); transition: all 0.2s;
+            font-family: inherit;
+        }
+        .input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-light); margin-bottom: 6px; }
+        .checkbox-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .checkbox-wrap input { width: 20px; height: 20px; accent-color: var(--primary); }
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+            background: var(--card-bg); border-top: 1px solid var(--border);
+            padding-bottom: var(--safe-bottom); backdrop-filter: blur(20px);
+            display: flex; justify-content: space-around; padding-top: 8px;
+        }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 6px 0; cursor: pointer; transition: all 0.2s; border: none; background: none; color: var(--text-light);
+        }
+        .nav-item.active { color: var(--primary); }
+        .nav-item .nav-icon { font-size: 22px; transition: transform 0.2s; }
+        .nav-item.active .nav-icon { transform: translateY(-2px); }
+        .nav-item .nav-label { font-size: 11px; font-weight: 500; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+        .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+        .empty-state p { font-size: 14px; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+        .badge-priority-high { background: #FFE0E0; color: #C0392B; }
+        .badge-priority-medium { background: #FFF3CD; color: #856404; }
+        .badge-priority-low { background: #D1ECF1; color: #0C5460; }
+        .swipe-item { position: relative; overflow: hidden; border-radius: var(--radius-sm); margin-bottom: 8px; }
+        .swipe-content { background: var(--card-bg); padding: 14px 16px; position: relative; z-index: 2; transition: transform 0.3s; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+        .swipe-actions { position: absolute; right: 0; top: 0; bottom: 0; display: flex; z-index: 1; }
+        .swipe-action { width: 70px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; cursor: pointer; }
+        .swipe-action.delete { background: #E74C3C; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+        .swipe-action.edit { background: var(--secondary); }
+        .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .photo-item { aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; position: relative; background: var(--border); }
+        .photo-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+        .photo-item:hover img { transform: scale(1.05); }
+        .photo-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+        .photo-item:hover .photo-overlay { opacity: 1; }
+        .lightbox { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.95); display: none; align-items: center; justify-content: center; }
+        .lightbox.active { display: flex; }
+        .lightbox img { max-width: 95%; max-height: 85vh; border-radius: 8px; object-fit: contain; }
+        .lightbox-close { position: absolute; top: 20px; right: 20px; color: white; font-size: 28px; cursor: pointer; z-index: 1001; }
+        .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); color: white; font-size: 36px; cursor: pointer; padding: 20px; z-index: 1001; }
+        .lightbox-prev { left: 0; } .lightbox-next { right: 0; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+        .calendar-header { font-size: 12px; font-weight: 600; color: var(--text-light); padding: 8px 0; }
+        .calendar-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; position: relative; background: var(--card-bg); border: 1px solid var(--border);
+        }
+        .calendar-day:hover { background: var(--primary-light); }
+        .calendar-day.today { background: var(--primary); color: white; font-weight: 700; }
+        .calendar-day.has-event::after { content: ""; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--secondary); }
+        .calendar-day.today.has-event::after { background: white; }
+        .calendar-day.other-month { color: var(--text-light); opacity: 0.5; }
+        .modal-overlay { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.5); display: none; align-items: flex-end; justify-content: center; backdrop-filter: blur(4px); }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--card-bg); width: 100%; max-width: 500px; border-radius: 24px 24px 0 0; padding: 24px 20px calc(24px + var(--safe-bottom)); max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { font-size: 18px; font-weight: 700; }
+        .modal-close { font-size: 24px; cursor: pointer; color: var(--text-light); background: none; border: none; }
+        .member-avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: white; flex-shrink: 0; }
+        .member-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-sm); background: var(--card-bg); border: 1px solid var(--border); margin-bottom: 8px; }
+        .toggle-switch { position: relative; width: 50px; height: 28px; background: var(--border); border-radius: 14px; cursor: pointer; transition: background 0.3s; }
+        .toggle-switch.active { background: var(--primary); }
+        .toggle-switch::after { content: ""; position: absolute; width: 24px; height: 24px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .toggle-switch.active::after { transform: translateX(22px); }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .stat-card { background: var(--card-bg); border-radius: var(--radius); padding: 16px; text-align: center; border: 1px solid var(--border); }
+        .stat-number { font-size: 28px; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+        .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(100px); background: #2D3436; color: white; padding: 12px 24px; border-radius: 24px; font-size: 14px; z-index: 1000; opacity: 0; transition: all 0.3s; pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .fab { position: fixed; bottom: calc(90px + var(--safe-bottom)); right: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: white; border: none; font-size: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(255,107,107,0.4); cursor: pointer; z-index: 90; transition: transform 0.2s; }
+        .fab:active { transform: scale(0.9); }
+        .filter-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+        .filter-tab { padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text-light); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.2s; }
+        .filter-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .event-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-sm); background: var(--card-bg); border-left: 4px solid var(--primary); margin-bottom: 8px; }
+        .event-time { font-size: 12px; font-weight: 600; color: var(--primary); min-width: 50px; }
+        .event-title { font-size: 15px; font-weight: 600; }
+        .event-desc { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+        .color-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+        .password-item { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--radius-sm); background: var(--card-bg); border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer; }
+        .password-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .password-info { flex: 1; }
+        .password-name { font-size: 15px; font-weight: 600; }
+        .password-user { font-size: 12px; color: var(--text-light); }
+        .password-copy { padding: 8px; border-radius: 8px; background: var(--bg); border: none; cursor: pointer; font-size: 16px; }
+        .hidden { display: none !important; }
+        .search-box { position: relative; margin-bottom: 16px; }
+        .search-box .input { padding-left: 40px; }
+        .search-box::before { content: "🔍"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; }
+        @media (min-width: 768px) {
+            .app-header { border-radius: 0; }
+            .bottom-nav { max-width: 500px; left: 50%; transform: translateX(-50%); border-radius: 24px 24px 0 0; margin-bottom: 0; }
+            .fab { right: calc(50% - 220px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <h1>🏠 FamilyHub</h1>
+        <p>讓家庭生活更有條理</p>
+    </div>
